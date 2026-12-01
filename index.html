@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExpenseTrack</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- AUTHENTICATION -->
+    <section id="authSection" class="auth-wrapper">
+        <div class="auth-card">
+            <div class="brand-icon">₹</div>
+            <h1>Expense<span>Track</span></h1>
+            <p class="auth-subtitle">Manage your money, smarter.</p>
+
+            <div class="auth-tabs">
+                <button type="button" id="loginTab" class="tab-btn active"
+                    onclick="showAuth('login')">Login</button>
+                <button type="button" id="signupTab" class="tab-btn"
+                    onclick="showAuth('signup')">Sign Up</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername"
+                        placeholder="Enter username" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword"
+                        placeholder="Enter password" required>
+                </div>
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Login to Dashboard
+                </button>
+            </form>
+
+            <form id="signupForm" class="hidden">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="signupUsername"
+                        placeholder="Choose username" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="signupPassword"
+                        placeholder="Choose password" minlength="4" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" id="confirmPassword"
+                        placeholder="Confirm password" required>
+                </div>
+
+                <button type="submit" class="primary-btn auth-submit">
+                    Create Account
+                </button>
+            </form>
+
+            <p id="authMessage" class="auth-message"></p>
+            <p class="auth-footer">Your personal finance companion.</p>
+        </div>
+    </section>
+
+    <!-- MAIN APP -->
+    <div id="appSection" class="app-container hidden">
+
+        <aside class="sidebar">
+            <div>
+                <h2 class="logo">Expense<span>Track</span></h2>
+
+                <p class="nav-heading">MENU</p>
+                <nav>
+                    <a href="#dashboard" class="nav-link active">▦ Dashboard</a>
+                    <a href="#add-expense" class="nav-link">＋ Add Expense</a>
+                    <a href="#transactions" class="nav-link">↔ Transactions</a>
+                    <a href="#analysis" class="nav-link">◔ Analysis</a>
+                </nav>
+            </div>
+
+            <div class="sidebar-bottom">
+                <div class="user-box">
+                    <div class="avatar">₹</div>
+                    <div class="user-details">
+                        <strong id="userDisplay"></strong>
+                        <small>Personal Account</small>
+                    </div>
+                </div>
+
+                <button id="logoutBtn" class="logout-btn">↪ Logout</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="top-header" id="dashboard">
+                <div>
+                    <p class="welcome-label">OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                    <p class="header-subtitle">Here's your spending overview.</p>
+                </div>
+                <div class="date-pill" id="currentDate"></div>
+            </header>
+
+            <!-- SUMMARY -->
+            <section class="summary-cards">
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span class="card-label">Total Expenses</span>
+                        <span class="card-icon green-icon">₹</span>
+                    </div>
+                    <h2 id="totalAmount">₹0</h2>
+                    <p class="card-note">All recorded expenses</p>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span class="card-label">This Month</span>
+                        <span class="card-icon purple-icon">◷</span>
+                    </div>
+                    <h2 id="monthlyAmount">₹0</h2>
+                    <p class="card-note">Current month spending</p>
+                </div>
+
+                <div class="summary-card">
+                    <div class="card-top">
+                        <span class="card-label">Transactions</span>
+                        <span class="card-icon orange-icon">↗</span>
+                    </div>
+                    <h2 id="transactionCount">0</h2>
+                    <p class="card-note">Total entries recorded</p>
+                </div>
+
+            </section>
+
+            <!-- ADD EXPENSE -->
+            <section class="content-card" id="add-expense">
+                <div class="section-heading">
+                    <div>
+                        <h2>Add New Expense</h2>
+                        <p>Record your daily spending.</p>
+                    </div>
+                </div>
+
+                <form id="expenseForm">
+
+                    <div class="form-group">
+                        <label for="expenseName">Expense Name</label>
+                        <input type="text" id="expenseName"
+                            placeholder="e.g. Lunch, Bus fare" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expenseAmount">Amount (₹)</label>
+                        <input type="number" id="expenseAmount"
+                            placeholder="Enter amount" min="1" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expenseCategory">Category</label>
+                        <select id="expenseCategory" required>
+                            <option value="">Select category</option>
+                            <option value="Food">Food</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills">Bills</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expenseDate">Date</label>
+                        <input type="date" id="expenseDate" required>
+                    </div>
+
+                    <button type="submit" class="primary-btn add-btn">
+                        + Add Expense
+                    </button>
+                </form>
+            </section>
+
+            <!-- TRANSACTIONS -->
+            <section class="content-card" id="transactions">
+                <div class="section-heading transaction-heading">
+                    <div>
+                        <h2>Transaction History</h2>
+                        <p>View and manage your expenses.</p>
+                    </div>
+
+                    <select id="expenseFilter" class="filter-select">
+                        <option value="all">All Expenses</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Expense</th>
+                                <th>Category</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expenseList"></tbody>
+                    </table>
+                </div>
+
+                <p id="emptyMessage" class="empty-message">
+                    No expenses found for this period.
+                </p>
+            </section>
+
+            <!-- ANALYSIS -->
+            <section class="content-card" id="analysis">
+                <div class="section-heading">
+                    <div>
+                        <h2>Expense Analysis</h2>
+                        <p>Category-wise spending breakdown.</p>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="expenseChart"></canvas>
+                </div>
+            </section>
+
+            <footer>
+                ExpenseTrack · Personal Finance Dashboard
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
