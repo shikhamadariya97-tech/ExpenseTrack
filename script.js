@@ -1,15 +1,21 @@
 
+
+
 // ===== GET HTML ELEMENTS =====
 
-const authSection = document.getElementById("authSection");
-const appSection = document.getElementById("appSection");
+const authModal = document.getElementById("authModal");
+const openAuthBtn = document.getElementById("openAuthBtn");
+const closeAuthBtn = document.getElementById("closeAuthBtn");
 
 const loginForm = document.getElementById("loginForm");
 const signupForm = document.getElementById("signupForm");
-
 const loginTab = document.getElementById("loginTab");
 const signupTab = document.getElementById("signupTab");
 const authMessage = document.getElementById("authMessage");
+
+const logoutBtn = document.getElementById("logoutBtn");
+const userDisplay = document.getElementById("userDisplay");
+const accountStatus = document.getElementById("accountStatus");
 
 const expenseForm = document.getElementById("expenseForm");
 const expenseName = document.getElementById("expenseName");
@@ -25,17 +31,14 @@ const expenseList = document.getElementById("expenseList");
 const emptyMessage = document.getElementById("emptyMessage");
 const expenseFilter = document.getElementById("expenseFilter");
 
-const userDisplay = document.getElementById("userDisplay");
-const logoutBtn = document.getElementById("logoutBtn");
-
-let currentUser = null;
 let expenses = [];
 let expenseChart = null;
+let currentUser = null;
 
+const GUEST_KEY = "expenses_guest";
 
 // ===== DATE HELPERS =====
 
-// Get today's date in YYYY-MM-DD format
 function getToday() {
     const date = new Date();
 
@@ -46,7 +49,6 @@ function getToday() {
     return `${year}-${month}-${day}`;
 }
 
-// Get the beginning of the current week (Monday)
 function getWeekStart() {
     const date = new Date();
     date.setHours(0, 0, 0, 0);
@@ -59,7 +61,8 @@ function getWeekStart() {
     return date;
 }
 
-// Display today's date in the dashboard
+// ===== INITIAL SETUP =====
+
 document.getElementById("currentDate").textContent =
     new Date().toLocaleDateString("en-IN", {
         day: "numeric",
@@ -69,8 +72,103 @@ document.getElementById("currentDate").textContent =
 
 expenseDate.value = getToday();
 
+// ===== STORAGE HELPERS =====
 
-// ===== LOGIN / SIGNUP TABS =====
+function getStorageKey() {
+    if (currentUser) {
+        return "expenses_user_" + currentUser.toLowerCase();
+    }
+
+    return GUEST_KEY;
+}
+
+function loadExpenses() {
+    expenses = JSON.parse(localStorage.getItem(getStorageKey())) || [];
+}
+
+function saveExpenses() {
+    localStorage.setItem(getStorageKey(), JSON.stringify(expenses));
+}
+
+// ===== DEMO EXPENSES FOR GUEST =====
+
+function addDemoExpenses() {
+    if (localStorage.getItem(GUEST_KEY)) {
+        return;
+    }
+
+    const today = new Date();
+
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+
+    const twoDaysAgo = new Date();
+    twoDaysAgo.setDate(today.getDate() - 2);
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${year}-${month}-${day}`;
+    }
+
+    expenses = [
+        {
+            id: 1,
+            name: "Demo - Canteen Lunch",
+            amount: 60,
+            category: "Food",
+            date: formatDate(today)
+        },
+        {
+            id: 2,
+            name: "Demo - Bus Fare",
+            amount: 30,
+            category: "Travel",
+            date: formatDate(yesterday)
+        },
+        {
+            id: 3,
+            name: "Demo - Stationery",
+            amount: 120,
+            category: "Shopping",
+            date: formatDate(twoDaysAgo)
+        }
+    ];
+
+    saveExpenses();
+}
+
+// ===== USER DISPLAY =====
+
+function updateUserDisplay() {
+    if (currentUser) {
+        userDisplay.textContent = currentUser;
+        accountStatus.textContent = "Personal Account";
+
+        openAuthBtn.classList.add("hidden");
+        logoutBtn.classList.remove("hidden");
+    } else {
+        userDisplay.textContent = "Guest User";
+        accountStatus.textContent = "Guest Account";
+
+        openAuthBtn.classList.remove("hidden");
+        logoutBtn.classList.add("hidden");
+    }
+}
+
+// ===== AUTH POPUP =====
+
+openAuthBtn.addEventListener("click", function() {
+    authModal.classList.remove("hidden");
+    showAuth("login");
+});
+
+closeAuthBtn.addEventListener("click", function() {
+    authModal.classList.add("hidden");
+    authMessage.textContent = "";
+});
 
 function showAuth(type) {
     authMessage.textContent = "";
@@ -90,20 +188,22 @@ function showAuth(type) {
     }
 }
 
+loginTab.addEventListener("click", function() {
+    showAuth("login");
+});
 
-// ===== SIGNUP =====
+signupTab.addEventListener("click", function() {
+    showAuth("signup");
+});
+
+// ===== SIGN UP =====
 
 signupForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("signupUsername")
-        .value.trim();
-
-    const password = document.getElementById("signupPassword")
-        .value;
-
-    const confirmPassword = document.getElementById("confirmPassword")
-        .value;
+    const username = document.getElementById("signupUsername").value.trim();
+    const password = document.getElementById("signupPassword").value;
+    const confirmPassword = document.getElementById("confirmPassword").value;
 
     if (password !== confirmPassword) {
         authMessage.textContent = "Passwords do not match.";
@@ -111,110 +211,65 @@ signupForm.addEventListener("submit", function(event) {
     }
 
     const users = JSON.parse(localStorage.getItem("users")) || {};
+    const usernameKey = username.toLowerCase();
 
-    if (users[username.toLowerCase()]) {
+    if (users[usernameKey]) {
         authMessage.textContent = "Username already exists.";
         return;
     }
 
-    users[username.toLowerCase()] = {
+    users[usernameKey] = {
         username: username,
         password: password
     };
 
     localStorage.setItem("users", JSON.stringify(users));
 
-    authMessage.style.color = "#42d392";
-    authMessage.textContent = "Account created! Please login.";
+    currentUser = username;
+    loadExpenses();
+    updateUserDisplay();
+    updateDashboard();
 
     signupForm.reset();
-
-    showAuth("login");
+    authModal.classList.add("hidden");
 });
-
 
 // ===== LOGIN =====
 
 loginForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
-    const username = document.getElementById("loginUsername")
-        .value.trim();
-
-    const password = document.getElementById("loginPassword")
-        .value;
+    const username = document.getElementById("loginUsername").value.trim();
+    const password = document.getElementById("loginPassword").value;
 
     const users = JSON.parse(localStorage.getItem("users")) || {};
-
     const user = users[username.toLowerCase()];
 
     if (!user || user.password !== password) {
-        authMessage.style.color = "#ff8585";
         authMessage.textContent = "Invalid username or password.";
         return;
     }
 
     currentUser = user.username;
 
-    loginForm.reset();
-
-    openDashboard();
-});
-
-
-// ===== OPEN DASHBOARD =====
-
-function openDashboard() {
-    authSection.classList.add("hidden");
-    appSection.classList.remove("hidden");
-
-    userDisplay.textContent = currentUser;
-
-    // Load expenses belonging to the logged-in user
-    const storageKey = "expenses_" + currentUser.toLowerCase();
-
-    expenses = JSON.parse(localStorage.getItem(storageKey)) || [];
-
-    expenseFilter.value = "all";
-    expenseDate.value = getToday();
-
+    loadExpenses();
+    updateUserDisplay();
     updateDashboard();
-}
 
+    loginForm.reset();
+    authModal.classList.add("hidden");
+});
 
 // ===== LOGOUT =====
 
 logoutBtn.addEventListener("click", function() {
     currentUser = null;
-    expenses = [];
 
-    if (expenseChart) {
-        expenseChart.destroy();
-        expenseChart = null;
-    }
-
-    appSection.classList.add("hidden");
-    authSection.classList.remove("hidden");
-
-    showAuth("login");
-
-    expenseList.innerHTML = "";
-    totalAmount.textContent = "₹0";
-    monthlyAmount.textContent = "₹0";
-    transactionCount.textContent = "0";
-
-    loginForm.reset();
+    loadExpenses();
+    addDemoExpenses();
+    updateUserDisplay();
+    updateDashboard();
 });
-
-
-// ===== SAVE EXPENSES =====
-
-function saveExpenses() {
-    const storageKey = "expenses_" + currentUser.toLowerCase();
-
-    localStorage.setItem(storageKey, JSON.stringify(expenses));
-}
-
 
 // ===== ADD EXPENSE =====
 
@@ -248,7 +303,6 @@ expenseForm.addEventListener("submit", function(event) {
     expenseDate.value = getToday();
 });
 
-
 // ===== DELETE EXPENSE =====
 
 function deleteExpense(id) {
@@ -259,7 +313,6 @@ function deleteExpense(id) {
     saveExpenses();
     updateDashboard();
 }
-
 
 // ===== FILTER EXPENSES =====
 
@@ -272,12 +325,12 @@ function getFilteredExpenses() {
 
     if (filter === "week") {
         const weekStart = getWeekStart();
+
         const today = new Date();
         today.setHours(23, 59, 59, 999);
 
         return expenses.filter(function(expense) {
             const expenseDay = new Date(expense.date + "T00:00:00");
-
             return expenseDay >= weekStart && expenseDay <= today;
         });
     }
@@ -293,19 +346,15 @@ function getFilteredExpenses() {
     return expenses;
 }
 
-
 // ===== UPDATE DASHBOARD =====
 
 function updateDashboard() {
-
-    // Calculate total expenses
     const total = expenses.reduce(function(sum, expense) {
         return sum + expense.amount;
     }, 0);
 
     totalAmount.textContent = "₹" + total.toLocaleString("en-IN");
 
-    // Calculate current month's expenses
     const currentMonth = getToday().slice(0, 7);
 
     const monthlyTotal = expenses
@@ -319,14 +368,11 @@ function updateDashboard() {
     monthlyAmount.textContent =
         "₹" + monthlyTotal.toLocaleString("en-IN");
 
-    // Calculate transaction count
     transactionCount.textContent = expenses.length;
 
-    // Update transaction list and chart
     displayExpenses();
     updateChart();
 }
-
 
 // ===== DISPLAY EXPENSES =====
 
@@ -338,13 +384,11 @@ function displayExpenses() {
     emptyMessage.style.display =
         filteredExpenses.length === 0 ? "block" : "none";
 
-    // Sort expenses from newest to oldest
     const sortedExpenses = [...filteredExpenses].sort(function(a, b) {
         return b.date.localeCompare(a.date) || b.id - a.id;
     });
 
     sortedExpenses.forEach(function(expense) {
-
         const row = document.createElement("tr");
 
         const nameCell = document.createElement("td");
@@ -382,7 +426,6 @@ function displayExpenses() {
         expenseList.appendChild(row);
     });
 }
-
 
 // ===== CATEGORY CHART =====
 
@@ -447,10 +490,16 @@ function updateChart() {
     });
 }
 
-
 // ===== FILTER EVENT =====
 
 expenseFilter.addEventListener("change", function() {
     displayExpenses();
     updateChart();
 });
+
+// ===== START WEBSITE AS GUEST =====
+
+loadExpenses();
+addDemoExpenses();
+updateUserDisplay();
+updateDashboard();
